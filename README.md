@@ -195,7 +195,31 @@ automation:
 
 ## Screenshots
 
-*Folgen nach der Abnahme auf einem echten System (Default hell/dunkel, dieter-Theme, Sections + Masonry, Verlauf auf/zugeklappt).*
+Renders aus dem mitgelieferten Demo-Harness (`demo/harness.html`, Mock-Daten — keine echten Sessions); Harness-Start: `python3 -m http.server` im Repo-Root, dann `http://localhost:8000/demo/harness.html`. Abnahme auf einem echten System steht noch aus.
+
+**a — kompakt · Default-Theme hell**
+
+![kompakt hell](docs/screenshots/a-compact-light.png)
+
+**b — erweitert · Default-Theme dunkel · degraded mit Klartext-Grund**
+
+![erweitert dunkel degraded](docs/screenshots/b-expanded-dark-degraded.png)
+
+**c — erweitert · dieter-Theme · Verlauf aufgeklappt**
+
+![dieter verlauf](docs/screenshots/c-expanded-dieter-history.png)
+
+**d — erweitert · Glas-Theme · offline**
+
+![glas offline](docs/screenshots/d-expanded-glass-offline.png)
+
+**e — kompakt · Run läuft**
+
+![kompakt running](docs/screenshots/e-compact-light-running.png)
+
+**f — erweitert · Buttons + Sparkline**
+
+![erweitert buttons](docs/screenshots/f-expanded-light-buttons.png)
 
 ## Entwicklung
 

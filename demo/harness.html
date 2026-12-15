@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hermes Status Card — Screenshot-Harness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400&family=Roboto:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 24px; background: #18181b; font-family: sans-serif; }
+  .shot { margin: 0 0 40px 0; padding: 28px; border-radius: 4px; }
+  .shot > .caption { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .55; margin: 0 0 14px 2px; }
+  .col6 { max-width: 470px; }
+  .col12 { max-width: 940px; }
+
+  /* ---- Theme-Scopes (nur für Screenshots: Imitation der HA-Themes) ---- */
+  .t-light {
+    background: #f4f4f5; color: #212121;
+    --primary-color: #03a9f4; --primary-text-color: rgba(0,0,0,.87);
+    --secondary-text-color: rgba(0,0,0,.6); --divider-color: rgba(0,0,0,.12);
+    --success-color: #43a047; --warning-color: #ffa600; --error-color: #e53935;
+    --disabled-color: #bdbdbd; --card-background-color: #ffffff;
+    --ha-card-background: #ffffff; --ha-card-box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    --ha-card-border-radius: 12px;
+  }
+  .t-dark {
+    background: #111114; color: #e1e1e1;
+    --primary-color: #03a9f4; --primary-text-color: rgba(255,255,255,.87);
+    --secondary-text-color: rgba(255,255,255,.6); --divider-color: rgba(255,255,255,.12);
+    --success-color: #43a047; --warning-color: #ffa600; --error-color: #e53935;
+    --disabled-color: #424242; --card-background-color: #1d1d21;
+    --ha-card-background: #1d1d21; --ha-card-box-shadow: 0 1px 3px rgba(0,0,0,.5);
+    --ha-card-border-radius: 12px;
+  }
+  /* dieter (strhwste/dieter, dieter-dark): pure black, keine Kartenbox, Work Sans */
+  .t-dieter {
+    background: #000000; color: #f5f5f5;
+    --primary-color: #517d64; --primary-text-color: #f5f5f5;
+    --secondary-text-color: #8e8e93; --divider-color: #000000;
+    --success-color: #43a047; --warning-color: #ffa600; --error-color: #e53935;
+    --disabled-color: #48484a; --card-background-color: #000000;
+    --ha-card-background: #000000; --ha-card-box-shadow: none;
+    --ha-card-border-radius: 0px;
+    --ha-font-family-body: 'Work Sans', 'Roboto', sans-serif;
+  }
+  .t-dieter ha-card { outline: 1px solid #1c1c1e; } /* Kartenbegrenzung auf Schwarz sichtbar machen */
+  .t-glass {
+    background: linear-gradient(135deg, #1a2440 0%, #2b1a3d 55%, #101828 100%);
+    color: #f5f5f7;
+    --primary-color: #7ab8ff; --primary-text-color: #f5f5f7;
+    --secondary-text-color: rgba(245,245,247,.65); --divider-color: rgba(255,255,255,.16);
+    --success-color: #6fd08c; --warning-color: #ffc94d; --error-color: #ff8a80;
+    --disabled-color: #5a5a64; --card-background-color: rgba(255,255,255,.08);
+    --ha-card-background: rgba(255,255,255,.08); --ha-card-box-shadow: 0 8px 32px rgba(0,0,0,.35);
+    --ha-card-border-radius: 16px;
+  }
+
+  /* Minimaler ha-card-Stub (echtes HA-Frontend bringt den mit) */
+  ha-card {
+    display: block; position: relative; box-sizing: border-box;
+    background: var(--ha-card-background, var(--card-background-color, #fff));
+    border-radius: var(--ha-card-border-radius, 12px);
+    box-shadow: var(--ha-card-box-shadow, none);
+    color: var(--primary-text-color);
+    font-family: var(--ha-font-family-body, 'Roboto', sans-serif);
+    overflow: hidden;
+  }
+  /* HA-Space/Tokens (vereinfachte Imitation) */
+  :root, .t-light, .t-dark, .t-dieter, .t-glass {
+    --ha-space-xs: 4px; --ha-space-sm: 8px; --ha-space-md: 12px;
+    --ha-space-lg: 16px; --ha-space-xl: 20px; --ha-space-2xl: 24px;
+    --ha-space-3xl: 32px; --ha-space-4xl: 40px; --ha-space-5xl: 48px;
+    --ha-border-radius-sm: 4px; --ha-border-radius-md: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="shot t-light col6" id="shot-a">
+  <p class="caption">a — kompakt · Default-Theme hell</p>
+  <hermes-status-card id="card-a"></hermes-status-card>
+</div>
+<div class="shot t-dark col12" id="shot-b">
+  <p class="caption">b — erweitert · Default-Theme dunkel · degraded</p>
+  <hermes-status-card id="card-b"></hermes-status-card>
+</div>
+<div class="shot t-dieter col12" id="shot-c">
+  <p class="caption">c — erweitert · dieter-Theme · Verlauf aufgeklappt</p>
+  <hermes-status-card id="card-c"></hermes-status-card>
+</div>
+<div class="shot t-glass col12" id="shot-d">
+  <p class="caption">d — erweitert · Glas-Theme · offline + veraltet</p>
+  <hermes-status-card id="card-d"></hermes-status-card>
+</div>
+<div class="shot t-light col6" id="shot-e">
+  <p class="caption">e — kompakt · Default-Theme hell · Run läuft</p>
+  <hermes-status-card id="card-e"></hermes-status-card>
+</div>
+<div class="shot t-light col12" id="shot-f">
+  <p class="caption">f — erweitert · Default-Theme hell · Buttons + Sparkline</p>
+  <hermes-status-card id="card-f"></hermes-status-card>
+</div>
+
+<script type="module">
+import "../dist/hermes-status-card.js";
+
+const now = Date.now();
+const RUNS = [
+  { title: "Newsletter-Entwurf prüfen", started_at: (now - 25*60000)/1000, ended_at: (now - 25*60000 + 214000)/1000, duration_s: 214, model: "claude-sonnet-4.5", source: "cron", input_tokens: 41200, output_tokens: 7026, cache_read_tokens: 128000, total_tokens: 48226 },
+  { title: "Backups verifizieren", started_at: (now - 3*3600000)/1000, ended_at: (now - 3*3600000 + 96000)/1000, duration_s: 96, model: "claude-sonnet-4.5", source: "cron", input_tokens: 9800, output_tokens: 2600, cache_read_tokens: 34000, total_tokens: 12400 },
+  { title: "Kalender-Sync prüfen", started_at: (now - 6*3600000)/1000, ended_at: (now - 6*3600000 + 42000)/1000, duration_s: 42, model: "claude-haiku-4.5", source: "cron", input_tokens: 2100, output_tokens: 1100, cache_read_tokens: 8000, total_tokens: 3200 },
+  { title: "Recherche: Vogelschutz in NRW", started_at: (now - 26*3600000)/1000, ended_at: (now - 26*3600000 + 380000)/1000, duration_s: 380, model: "claude-sonnet-4.5", source: "telegram", input_tokens: 15600, output_tokens: 3300, cache_read_tokens: 52000, total_tokens: 18900 },
+  { title: "Wochenrückblickentwurf", started_at: (now - 30*3600000)/1000, ended_at: (now - 30*3600000 + 150000)/1000, duration_s: 150, model: "claude-sonnet-4.5", source: "cron", input_tokens: 22400, output_tokens: 4100, cache_read_tokens: 71000, total_tokens: 26500 },
+  { title: "Abgebrochener Testlauf", started_at: (now - 48*3600000)/1000, ended_at: (now - 48*3600000 + 30000)/1000, duration_s: 30, model: "claude-sonnet-4.5", source: "local", input_tokens: 3200, output_tokens: 0, cache_read_tokens: 0, total_tokens: 3200 },
+];
+const RUNNING_RUN = { title: "Live-Durchsage vorbereiten", started_at: (now - 4*60000)/1000, ended_at: null, duration_s: null, model: "claude-sonnet-4.5", source: "api_server", input_tokens: 18000, output_tokens: 0, cache_read_tokens: 0, total_tokens: 18000 };
+
+function makeHass(o = {}) {
+  const lu = new Date(now - (o.stale ? 30*60000 : 60000)).toISOString();
+  const runs = o.busy ? [RUNNING_RUN, ...RUNS] : RUNS;
+  const last = runs[0];
+  const states = {
+    "binary_sensor.hermes_online": { entity_id: "binary_sensor.hermes_online", state: o.offline ? "off" : "on", attributes: {}, last_changed: o.offline ? new Date(now - 58*60000).toISOString() : new Date(now - 24*3600000).toISOString(), last_updated: lu },
+    "sensor.hermes_health": { entity_id: "sensor.hermes_health", state: o.degraded ? "degraded" : "ok", attributes: { readiness: { status: o.degraded ? "degraded" : "ok", checks: { gateway: { status: "ok" }, disk: { status: o.degraded ? "degraded" : "ok", used_percent: o.degraded ? 93 : 61 }, memory: { status: "ok" }, background_queues: { status: "ok", active_delegations: o.busy ? 1 : 0, active_api_runs: 0 } } }, platforms: { telegram: { state: "connected", needs_attention: false }, cli: { state: "connected", needs_attention: false } }, active_agents: o.busy ? 2 : 1, gateway_busy: !!o.busy }, last_updated: lu },
+    "sensor.hermes_health_reason": { entity_id: "sensor.hermes_health_reason", state: o.degraded ? "disk: 93 % belegt" : "ok", attributes: {}, last_updated: lu },
+    "sensor.hermes_version": { entity_id: "sensor.hermes_version", state: "1.0.4", attributes: {}, last_updated: lu },
+    "sensor.hermes_active": { entity_id: "sensor.hermes_active", state: o.busy ? "2" : "0", attributes: { active_delegations: o.busy ? 1 : 0, active_api_runs: 0, gateway_busy: !!o.busy, running: !!o.busy }, last_updated: lu },
+    "sensor.hermes_runs": { entity_id: "sensor.hermes_runs", state: o.busy ? "running" : "idle", attributes: { data: runs }, last_updated: lu },
+    "sensor.hermes_last_run_tokens": { entity_id: "sensor.hermes_last_run_tokens", state: String(last.total_tokens), attributes: { runs, last_title: last.title, last_source: last.source, running: !!o.busy }, last_updated: lu },
+    "sensor.hermes_last_activity": { entity_id: "sensor.hermes_last_activity", state: "25", attributes: { title: last.title, source: last.source, model: last.model }, last_updated: lu },
+    "sensor.hermes_next_job": { entity_id: "sensor.hermes_next_job", state: "Morning news briefing", attributes: {}, last_updated: lu },
+    "sensor.hermes_next_job_time": { entity_id: "sensor.hermes_next_job_time", state: new Date(now + 16*3600000).toISOString(), attributes: {}, last_updated: lu },
+    "sensor.hermes_jobs_active": { entity_id: "sensor.hermes_jobs_active", state: "3", attributes: {}, last_updated: lu },
+    "sensor.hermes_jobs_paused": { entity_id: "sensor.hermes_jobs_paused", state: "1", attributes: {}, last_updated: lu },
+    "sensor.hermes_jobs_failing": { entity_id: "sensor.hermes_jobs_failing", state: "0", attributes: {}, last_updated: lu },
+  };
+  if (o.buttons) states["rest_command.hermes_job_run_now"] = { entity_id: "rest_command.hermes_job_run_now", state: "idle", attributes: { friendly_name: "Hermes Job jetzt starten" }, last_updated: lu };
+  return { states, language: "de", callService() {}, callApi() {} };
+}
+
+const variants = [
+  ["card-a", { mode: "compact" }, {}],
+  ["card-b", { mode: "expanded" }, { degraded: true }],
+  ["card-c", { mode: "expanded" }, {}],
+  ["card-d", { mode: "expanded" }, { offline: true, stale: true }],
+  ["card-e", { mode: "compact" }, { busy: true }],
+  ["card-f", { mode: "expanded", buttons: true }, {}],
+];
+
+window.__harnessReady = false;
+(async () => {
+  for (const [id, cfg, opts] of variants) {
+    const el = document.getElementById(id);
+    el.setConfig({ type: "custom:hermes-status-card", ...cfg });
+    el.hass = makeHass(opts);
+    await el.updateComplete;
+    await new Promise(r => setTimeout(r, 30));
+    await el.updateComplete;
+  }
+  // Verlauf bei card-c aufklappen (wie ein Klick)
+  const c = document.getElementById("card-c");
+  const toggle = c.shadowRoot?.querySelector(".history-toggle");
+  if (toggle) { toggle.click(); await c.updateComplete; }
+  window.__harnessReady = true;
+})();
+</script>
+</body>
+</html>
