@@ -1,0 +1,424 @@
+{
+ "jobs": [
+  {
+   "id": "99ce7b21ddf8",
+   "name": "OpenGround calendar sync",
+   "prompt": "[redacted]",
+   "skills": [],
+   "skill": null,
+   "model": "auto",
+   "provider": null,
+   "base_url": null,
+   "script": "openground_calendar.py",
+   "no_agent": false,
+   "monitor_script": null,
+   "monitor_url": null,
+   "monitor_state": null,
+   "context_from": null,
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 8 * * 0",
+    "display": "0 8 * * 0"
+   },
+   "schedule_display": "0 8 * * 0",
+   "repeat": {
+    "times": null,
+    "completed": 2
+   },
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "paused_reason": null,
+   "created_at": "2026-12-01T08:34:14.291283+00:00",
+   "next_run_at": "2026-12-20T08:00:00+01:00",
+   "last_run_at": "2026-12-15T13:04:46.570624+00:00",
+   "last_status": "ok",
+   "last_error": null,
+   "last_delivery_error": null,
+   "last_delivery_unverified": null,
+   "last_failure": {
+    "at": "2026-12-13T07:01:48.331320+00:00",
+    "detail": "RuntimeError: This conversation has grown too long for auto to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works."
+   },
+   "failure_streak": 0,
+   "deliver": "origin",
+   "origin": {
+    "platform": "local",
+    "chat_id": "local-487ac3e60bfd2efbe22607800f254d451b4903aebfeb61a85231431d34aeb584",
+    "chat_name": null,
+    "thread_id": null,
+    "user_id": "uid:1000",
+    "scope_id": null
+   },
+   "enabled_toolsets": null,
+   "workdir": null,
+   "timezone": "Europe/Berlin",
+   "fire_claim": null,
+   "canonical_completions": [
+    "f069f93b4319433abae523fd308f5e43"
+   ],
+   "last_dispatch": {
+    "scheduled_at": "2026-12-13T08:00:00+01:00",
+    "dispatched_at": "2026-12-13T07:00:48.959269+00:00",
+    "lateness_seconds": 49.0,
+    "kind": "on_time"
+   },
+   "last_run_silent": false,
+   "latest_execution": {
+    "id": "f069f93b4319433abae523fd308f5e43",
+    "job_id": "99ce7b21ddf8",
+    "source": "direct",
+    "process_id": "254eabcc641746ffb018823844334d2e",
+    "pid": 218,
+    "process_started_at": 53727402,
+    "status": "completed",
+    "handoff_pending": 0,
+    "handoff_started_at": null,
+    "claimed_at": "2026-12-15T12:34:56.513179+00:00",
+    "started_at": "2026-12-15T12:34:56.608580+00:00",
+    "finished_at": "2026-12-15T13:04:46.583211+00:00",
+    "error": null,
+    "delivery_outcome": "delivered",
+    "scheduled_instant": null,
+    "progress_at": "2026-12-15T13:04:02.425787+00:00"
+   },
+   "live_execution": null
+  },
+  {
+   "id": "ac69eb4d0067",
+   "name": "Loch Calendar Sync (Primary)",
+   "prompt": "[redacted]",
+   "skills": [],
+   "skill": null,
+   "model": "auto",
+   "provider": null,
+   "base_url": null,
+   "script": "loch_pina_sync.py",
+   "no_agent": false,
+   "monitor_script": null,
+   "monitor_url": null,
+   "monitor_state": null,
+   "context_from": null,
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 14 * * 0",
+    "display": "0 14 * * 0"
+   },
+   "schedule_display": "0 14 * * 0",
+   "repeat": {
+    "times": null,
+    "completed": 2
+   },
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "paused_reason": null,
+   "created_at": "2026-12-01T11:19:45.975360+00:00",
+   "next_run_at": "2026-12-20T14:00:00+01:00",
+   "last_run_at": "2026-12-15T13:32:25.411271+00:00",
+   "last_status": "ok",
+   "last_error": null,
+   "last_delivery_error": null,
+   "last_delivery_unverified": null,
+   "last_failure": {
+    "at": "2026-12-15T12:23:05.891215+00:00",
+    "detail": "RuntimeError: The model server rejected this request as too large, but this conversation is only about 58,391 tokens — well under the 256,000-token window Hermes knows for auto — so shrinking it would not help. Another request on the same server (for example a background memory review from an earlier session) was probably holding its capacity, or the server runs auto with a smaller window than Hermes assumes. Wait a moment and send /retry; if it keeps happening, check the server's context setting."
+   },
+   "failure_streak": 0,
+   "deliver": "origin",
+   "origin": null,
+   "enabled_toolsets": null,
+   "workdir": null,
+   "timezone": "Europe/Berlin",
+   "last_dispatch": {
+    "scheduled_at": "2026-12-13T14:00:00+01:00",
+    "dispatched_at": "2026-12-13T13:00:48.966424+00:00",
+    "lateness_seconds": 49.0,
+    "kind": "on_time"
+   },
+   "fire_claim": null,
+   "canonical_completions": [
+    "c89534fa06c94cc9baf2a41fb1313117"
+   ],
+   "last_delivery_reached_none": true,
+   "last_run_silent": false,
+   "latest_execution": {
+    "id": "c89534fa06c94cc9baf2a41fb1313117",
+    "job_id": "ac69eb4d0067",
+    "source": "direct",
+    "process_id": "254eabcc641746ffb018823844334d2e",
+    "pid": 218,
+    "process_started_at": 53727402,
+    "status": "completed",
+    "handoff_pending": 0,
+    "handoff_started_at": null,
+    "claimed_at": "2026-12-15T12:34:56.614827+00:00",
+    "started_at": "2026-12-15T12:34:56.784780+00:00",
+    "finished_at": "2026-12-15T13:32:25.421460+00:00",
+    "error": null,
+    "delivery_outcome": "not_configured",
+    "scheduled_instant": null,
+    "progress_at": "2026-12-15T13:32:12.769557+00:00"
+   },
+   "live_execution": null
+  },
+  {
+   "id": "e6ce87cece58",
+   "name": "Pina Bausch Calendar Sync (Staggered)",
+   "prompt": "[redacted]",
+   "skills": [],
+   "skill": null,
+   "model": "auto",
+   "provider": null,
+   "base_url": null,
+   "script": "loch_pina_sync.py",
+   "no_agent": false,
+   "monitor_script": null,
+   "monitor_url": null,
+   "monitor_state": null,
+   "context_from": null,
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 11 * * 0",
+    "display": "0 11 * * 0"
+   },
+   "schedule_display": "0 11 * * 0",
+   "repeat": {
+    "times": null,
+    "completed": 2
+   },
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "paused_reason": null,
+   "created_at": "2026-12-01T11:19:47.643452+00:00",
+   "next_run_at": "2026-12-20T11:00:00+01:00",
+   "last_run_at": "2026-12-13T10:02:14.858862+00:00",
+   "last_status": "error",
+   "last_error": "RuntimeError: This conversation has grown too long for auto to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.",
+   "last_delivery_error": null,
+   "last_delivery_unverified": null,
+   "last_failure": {
+    "at": "2026-12-13T10:02:14.858862+00:00",
+    "detail": "RuntimeError: This conversation has grown too long for auto to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works."
+   },
+   "failure_streak": 4,
+   "deliver": "origin",
+   "origin": null,
+   "enabled_toolsets": null,
+   "workdir": null,
+   "timezone": "Europe/Berlin",
+   "fire_claim": null,
+   "canonical_completions": [
+    "6b1d44780ea24fb39bdba4d742a9500a"
+   ],
+   "last_delivery_reached_none": true,
+   "last_dispatch": {
+    "scheduled_at": "2026-12-13T11:00:00+01:00",
+    "dispatched_at": "2026-12-13T10:00:48.962869+00:00",
+    "lateness_seconds": 49.0,
+    "kind": "on_time"
+   },
+   "last_run_silent": false,
+   "latest_execution": {
+    "id": "6b1d44780ea24fb39bdba4d742a9500a",
+    "job_id": "e6ce87cece58",
+    "source": "builtin",
+    "process_id": "dfc242ccdd9f45ff889eb85daec5a8e2",
+    "pid": 220,
+    "process_started_at": 36458681,
+    "status": "failed",
+    "handoff_pending": 0,
+    "handoff_started_at": null,
+    "claimed_at": "2026-12-13T10:00:49.010394+00:00",
+    "started_at": "2026-12-13T10:00:49.061325+00:00",
+    "finished_at": "2026-12-13T10:02:14.878313+00:00",
+    "error": "RuntimeError: This conversation has grown too long for auto to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.",
+    "delivery_outcome": "not_configured",
+    "scheduled_instant": "2026-12-13T10:00:00+00:00",
+    "progress_at": null
+   },
+   "live_execution": null
+  },
+  {
+   "id": "fd4cf1f58db4",
+   "name": "Morning news briefing",
+   "prompt": "[redacted]",
+   "skills": [
+    "ha-calendar-writes"
+   ],
+   "skill": "ha-calendar-writes",
+   "model": "auto",
+   "provider": null,
+   "base_url": null,
+   "script": null,
+   "no_agent": false,
+   "monitor_script": null,
+   "monitor_url": null,
+   "monitor_state": null,
+   "context_from": [
+    "self"
+   ],
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 7 * * *",
+    "display": "0 7 * * *"
+   },
+   "schedule_display": "0 7 * * *",
+   "repeat": {
+    "times": null,
+    "completed": 9
+   },
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "paused_reason": null,
+   "created_at": "2026-12-04T19:30:20.481974+00:00",
+   "next_run_at": "2026-12-16T07:00:00+01:00",
+   "last_run_at": "2026-12-15T06:06:57.333896+00:00",
+   "last_status": "ok",
+   "last_error": null,
+   "last_delivery_error": null,
+   "last_delivery_unverified": null,
+   "last_failure": {
+    "at": "2026-12-13T06:01:52.481984+00:00",
+    "detail": "RuntimeError: This conversation has grown too long for auto to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works."
+   },
+   "failure_streak": 0,
+   "deliver": "origin",
+   "origin": {
+    "platform": "telegram",
+    "chat_id": "273918751",
+    "chat_name": "Severin",
+    "thread_id": null,
+    "user_id": "273918751",
+    "scope_id": null
+   },
+   "enabled_toolsets": null,
+   "workdir": null,
+   "attach_to_session": true,
+   "timezone": "Europe/Berlin",
+   "wrap_response": false,
+   "fire_claim": null,
+   "canonical_completions": [
+    "405ad9b5b2e04a308e1453698c433e35"
+   ],
+   "last_dispatch": {
+    "scheduled_at": "2026-12-15T07:00:00+01:00",
+    "dispatched_at": "2026-12-15T06:00:16.632020+00:00",
+    "lateness_seconds": 16.6,
+    "kind": "on_time"
+   },
+   "last_run_silent": false,
+   "latest_execution": {
+    "id": "405ad9b5b2e04a308e1453698c433e35",
+    "job_id": "fd4cf1f58db4",
+    "source": "builtin",
+    "process_id": "254eabcc641746ffb018823844334d2e",
+    "pid": 218,
+    "process_started_at": 53727402,
+    "status": "completed",
+    "handoff_pending": 0,
+    "handoff_started_at": null,
+    "claimed_at": "2026-12-15T06:00:16.712034+00:00",
+    "started_at": "2026-12-15T06:00:16.775900+00:00",
+    "finished_at": "2026-12-15T06:06:57.346330+00:00",
+    "error": null,
+    "delivery_outcome": "delivered",
+    "scheduled_instant": "2026-12-15T06:00:00+00:00",
+    "progress_at": "2026-12-15T06:06:23.224930+00:00"
+   },
+   "live_execution": null
+  },
+  {
+   "id": "ee19c7b68be7",
+   "name": "Evening news briefing",
+   "prompt": "[redacted]",
+   "skills": [
+    "ha-calendar-writes"
+   ],
+   "skill": "ha-calendar-writes",
+   "model": null,
+   "provider": null,
+   "base_url": null,
+   "script": null,
+   "no_agent": false,
+   "monitor_script": null,
+   "monitor_url": null,
+   "monitor_state": null,
+   "context_from": [
+    "self"
+   ],
+   "schedule": {
+    "kind": "cron",
+    "expr": "0 21 * * *",
+    "display": "0 21 * * *"
+   },
+   "schedule_display": "0 21 * * *",
+   "repeat": {
+    "times": null,
+    "completed": 8
+   },
+   "enabled": true,
+   "state": "scheduled",
+   "paused_at": null,
+   "paused_reason": null,
+   "created_at": "2026-12-04T19:30:20.627373+00:00",
+   "next_run_at": "2026-12-15T21:00:00+01:00",
+   "last_run_at": "2026-12-14T20:52:22.206359+00:00",
+   "last_status": "ok",
+   "last_error": null,
+   "last_delivery_error": null,
+   "last_delivery_unverified": null,
+   "last_failure": {
+    "at": "2026-12-04T20:16:25.396051+00:00",
+    "detail": "RuntimeError: The model server rejected this request as too large, but this conversation is only about 35,228 tokens — well under the 256,000-token window Hermes knows for auto — so shrinking it would not help. Another request on the same server (for example a background memory review from an earlier session) was probably holding its capacity, or the server runs auto with a smaller window than Hermes assumes. Wait a moment and send /retry; if it keeps happening, check the server's context setting."
+   },
+   "failure_streak": 0,
+   "deliver": "origin",
+   "origin": {
+    "platform": "telegram",
+    "chat_id": "273918751",
+    "chat_name": "Severin",
+    "thread_id": null,
+    "user_id": "273918751",
+    "scope_id": null
+   },
+   "enabled_toolsets": null,
+   "workdir": null,
+   "attach_to_session": true,
+   "timezone": "Europe/Berlin",
+   "wrap_response": false,
+   "last_dispatch": {
+    "scheduled_at": "2026-12-14T21:00:00+01:00",
+    "dispatched_at": "2026-12-14T20:00:48.960267+00:00",
+    "lateness_seconds": 49.0,
+    "kind": "on_time"
+   },
+   "fire_claim": null,
+   "canonical_completions": [
+    "5838d91895f543e2a562fa0629b421de"
+   ],
+   "last_run_silent": false,
+   "latest_execution": {
+    "id": "5838d91895f543e2a562fa0629b421de",
+    "job_id": "ee19c7b68be7",
+    "source": "builtin",
+    "process_id": "dfc242ccdd9f45ff889eb85daec5a8e2",
+    "pid": 220,
+    "process_started_at": 36458681,
+    "status": "completed",
+    "handoff_pending": 0,
+    "handoff_started_at": null,
+    "claimed_at": "2026-12-14T20:00:48.998804+00:00",
+    "started_at": "2026-12-14T20:00:49.041353+00:00",
+    "finished_at": "2026-12-14T20:52:22.219339+00:00",
+    "error": null,
+    "delivery_outcome": "delivered",
+    "scheduled_instant": "2026-12-14T20:00:00+00:00",
+    "progress_at": "2026-12-14T20:51:52.087046+00:00"
+   },
+   "live_execution": null
+  }
+ ]
+}

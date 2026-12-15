@@ -1,0 +1,335 @@
+# ============================================================================
+# hermes_status.yaml — Status-Entities für die Hermes-Statuskarte
+# ----------------------------------------------------------------------------
+# Einrichtung:
+#   1. Datei nach <HA-config>/packages/hermes_status.yaml kopieren
+#   2. In configuration.yaml sicherstellen, dass Packages eingebunden sind:
+#        homeassistant:
+#          packages: !include_dir_named packages
+#   3. UNGEFÄHR 1x __HERMES_HOST__ ersetzen (z. B. 192.168.178.42 oder
+#      den Hostnamen des Hermes-Docker-Hosts).
+#   4. secrets.yaml:  hermes_api_key: "***"
+#      (Der Key steht in der Container-Umgebung des Hermes-Gateways,
+#       Variable API_SERVER_KEY — host-seitig z. B. mit
+#       `docker inspect <container> | grep API_SERVER_KEY` beschaffen.)
+#   5. HA neu starten (einmalig) — oder Developer-Tools → YAML neu laden.
+#
+# Netzwerk-Test vorher (auf dem HA-Gerät):
+#   curl http://__HERMES_HOST__:8642/health
+#   → {"status":"ok",...}  bedeutet: erreichbar.
+#
+# Hinweise:
+#   - Alle Entities sind optional; die Karte blendet fehlende Bereiche aus.
+#   - /health ist beim Hermes-API-Server ÖFFENTLICH (kein Key) — daher als
+#     zuverlässiger Online-Detektor gewählt.
+#   - `degraded` liefert der Server mit HTTP 200 — deshalb wertet die Karte
+#     den Status-Feld-Wert aus, nicht den HTTP-Code.
+#   - Der Recorder-Ausschluss unten verhindert, dass große Listen-Attribute
+#     (~10–16 KB) die Datenbank aufblähen. Die Karte braucht keine Historie
+#     dieser Entities (der Verlauf lebt im Attribut des Templates-Sensors).
+#     Falls deine Recorder-Konfiguration UI-verwaltet ist und der Block hier
+#     nicht greift, füge `exclude:` manuell in configuration.yaml ein.
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# Recorder: Hermes-Entities nicht historisieren (Attribut-Bloat vermeiden)
+# ---------------------------------------------------------------------------
+recorder:
+  exclude:
+    entity_globs:
+      - sensor.hermes_*
+      - binary_sensor.hermes_*
+
+# ---------------------------------------------------------------------------
+# REST-Ressource A: /health — öffentlich, ohne Key (Online-Detektor)
+# ---------------------------------------------------------------------------
+rest:
+  - resource: http://__HERMES_HOST__:8642/health
+    scan_interval: 30
+    timeout: 10
+    binary_sensor:
+      - name: Hermes Online
+        object_id: hermes_online
+        unique_id: hermes_online
+        device_class: connectivity
+        value_template: "{{ value_json.status == 'ok' }}"
+    sensor:
+      - name: Hermes Version
+        object_id: hermes_version
+        unique_id: hermes_version
+        value_template: "{{ value_json.version | default('unbekannt') }}"
+
+  # --------------------------------------------------------------------------
+  # REST-Ressource B: /health/detailed — Bearer-Key nötig
+  # Liefert readiness-Checks, Plattformen, aktive Agents, Metriken.
+  # --------------------------------------------------------------------------
+  - resource: http://__HERMES_HOST__:8642/health/detailed
+    scan_interval: 60
+    timeout: 10
+    headers:
+      Authorization: !secret hermes_api_key
+    sensor:
+      - name: Hermes Health
+        object_id: hermes_health
+        unique_id: hermes_health
+        value_template: "{{ value_json.status | default('unknown') }}"
+        json_attributes:
+          - readiness
+          - platforms
+          - active_agents
+          - gateway_busy
+          - metrics_today
+          - last_heartbeat
+          - updated_at
+
+  # --------------------------------------------------------------------------
+  # REST-Ressource C: /api/sessions — Kern der Token-/Verlauf-Daten
+  # Eine Abfrage liefert die letzten Läufe mit Titel, Start/Ende, Modell,
+  # Quelle (cron/telegram/tui/local/api_server/subagent/desktop) und Tokens.
+  # include_children=true blendet Delegation-/Subagent-Läufe ein.
+  # limit=20 deckt den Karten-Maximalwert (max_runs: 20) ab.
+  # --------------------------------------------------------------------------
+  - resource: http://__HERMES_HOST__:8642/api/sessions
+    params:
+      limit: 20
+      include_children: "true"
+    scan_interval: 60
+    timeout: 10
+    headers:
+      Authorization: !secret hermes_api_key
+    sensor:
+      - name: Hermes Runs
+        object_id: hermes_runs
+        unique_id: hermes_runs
+        value_template: >-
+          {{ 'running' if value_json.data
+              | selectattr('ended_at', 'equalnone') | list | length > 0
+             else 'idle' }}
+        json_attributes:
+          - data
+
+  # --------------------------------------------------------------------------
+  # REST-Ressource D: /api/jobs — Cron-Jobs (Zähler + nächster Job)
+  # --------------------------------------------------------------------------
+  - resource: http://__HERMES_HOST__:8642/api/jobs
+    params:
+      include_disabled: "true"
+    scan_interval: 300
+    timeout: 10
+    headers:
+      Authorization: !secret hermes_api_key
+    sensor:
+      - name: Hermes Jobs Aktiv
+        object_id: hermes_jobs_active
+        unique_id: hermes_jobs_active
+        value_template: >-
+          {{ value_json.jobs
+             | selectattr('enabled', 'eq', true)
+             | selectattr('paused', 'eq', false)
+             | list | length }}
+      - name: Hermes Jobs Pausiert
+        object_id: hermes_jobs_paused
+        unique_id: hermes_jobs_paused
+        value_template: >-
+          {{ value_json.jobs | selectattr('paused', 'eq', true) | list | length }}
+      - name: Hermes nächster Job
+        object_id: hermes_next_job
+        unique_id: hermes_next_job
+        value_template: >-
+          {% set ns = namespace(job=none, best=none) %}
+          {% for j in value_json.jobs %}
+            {% if j.enabled and not j.paused and j.next_run_at %}
+              {% set ts = j.next_run_at | as_timestamp %}
+              {% if best is none or ts < best %}
+                {% set ns.job = j %}{% set best = ts %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.job.name if ns.job else '' }}
+      - name: Hermes nächster Job Zeit
+        object_id: hermes_next_job_time
+        unique_id: hermes_next_job_time
+        value_template: >-
+          {% set ns = namespace(job=none, best=none) %}
+          {% for j in value_json.jobs %}
+            {% if j.enabled and not j.paused and j.next_run_at %}
+              {% set ts = j.next_run_at | as_timestamp %}
+              {% if best is none or ts < best %}
+                {% set ns.job = j %}{% set best = ts %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.job.next_run_at if ns.job else '' }}
+      - name: Hermes Jobs Fehlerhaft
+        object_id: hermes_jobs_failing
+        unique_id: hermes_jobs_failing
+        value_template: >-
+          {% set ns = namespace(n=0) %}
+          {% for j in value_json.jobs %}
+            {% if j.enabled and not j.paused %}
+              {% if (j.failure_streak or 0) > 0
+                    or (j.last_status not in [none, 'ok']) %}
+                {% set ns.n = ns.n + 1 %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.n }}
+
+# ---------------------------------------------------------------------------
+# Template-Sensoren: abgeleitete Entities (keine zusätzlichen HTTP-Aufrufe)
+# ---------------------------------------------------------------------------
+template:
+  - sensor:
+      # Klartext-Grund bei degraded (erste nicht-ok-Checks + Plattformen
+      # mit needs_attention). State ist bei ok/degraded auch der Zustand.
+      - name: Hermes Health Grund
+        object_id: hermes_health_reason
+        unique_id: hermes_health_reason
+        state: >-
+          {% set health = states('sensor.hermes_health') %}
+          {% if health != 'degraded' %}
+            {{ health }}
+          {% else %}
+            {% set ns = namespace(reasons=[]) %}
+            {% set checks = (state_attr('sensor.hermes_health', 'readiness')
+                             or {}).get('checks', {}) %}
+            {% for name, check in checks.items() %}
+              {% if check.get('status') not in ('ok', none) %}
+                {% set ns.reasons = ns.reasons + [name ~ ': '
+                   ~ (check.get('detail') or check.get('status'))] %}
+              {% endif %}
+            {% endfor %}
+            {% for pname, p in (state_attr('sensor.hermes_health', 'platforms')
+                                or {}).items() %}
+              {% if p.get('needs_attention') %}
+                {% set ns.reasons = ns.reasons + ['Plattform ' ~ pname ~ ': '
+                   ~ (p.get('error_message') or p.get('state'))] %}
+              {% endif %}
+            {% endfor %}
+            {{ (ns.reasons | join(' · ')
+                if ns.reasons else 'unbekannter Grund') | truncate(200, true) }}
+          {% endif %}
+
+      # Anzahl aktiver Agents/Läufe + Detail-Attribute für die Karte.
+      - name: Hermes Aktiv
+        object_id: hermes_active
+        unique_id: hermes_active
+        state: >-
+          {% set agents = state_attr('sensor.hermes_health', 'active_agents') %}
+          {{ agents | int(0) if agents is not none else 0 }}
+        attributes:
+          gateway_busy: >-
+            {{ state_attr('sensor.hermes_health', 'gateway_busy')
+               | default(false) }}
+          active_delegations: >-
+            {% set bg = (state_attr('sensor.hermes_health', 'readiness')
+                         or {}).get('checks', {})
+                         .get('background_queues', {}) %}
+            {{ bg.get('active_delegations', 0) | int(0) }}
+          active_api_runs: >-
+            {% set bg = (state_attr('sensor.hermes_health', 'readiness')
+                         or {}).get('checks', {})
+                         .get('background_queues', {}) %}
+            {{ bg.get('active_api_runs', 0) | int(0) }}
+          running: "{{ states('sensor.hermes_runs') == 'running' }}"
+
+      # Kern-Sensor der Karte: State = Gesamt-Tokens des letzten Laufs
+      # (input + output); Attribut `runs` = getrimmte Liste der letzten
+      # Läufe (Titel, Zeiten, Dauer, Modell, Quelle, Tokens ein/aus/Cache).
+      # Größenbudget: 20 Einträge ≈ 3 KB — deutlich unter 16 KiB.
+      - name: Hermes Tokens Letzter Lauf
+        object_id: hermes_last_run_tokens
+        unique_id: hermes_last_run_tokens
+        unit_of_measurement: tokens
+        state: >-
+          {% set data = state_attr('sensor.hermes_runs', 'data') or [] %}
+          {% if data %}
+            {{ (data[0].input_tokens | int(0))
+               + (data[0].output_tokens | int(0)) }}
+          {% else %}
+            unknown
+          {% endif %}
+        attributes:
+          runs: >-
+            {% set data = state_attr('sensor.hermes_runs', 'data') or [] %}
+            {% set ns = namespace(out=[]) %}
+            {% for r in data[:20] %}
+              {% set ns.out = ns.out + [{
+                'title': ((r.title or r.id or '') | string)[:60],
+                'started_at': r.started_at,
+                'ended_at': r.ended_at,
+                'duration_s': (((r.ended_at or 0) - (r.started_at or 0))
+                               | round(0) | int) if r.ended_at else none,
+                'model': r.model,
+                'source': r.source,
+                'input_tokens': r.input_tokens | int(0),
+                'output_tokens': r.output_tokens | int(0),
+                'cache_read_tokens': r.cache_read_tokens | int(0),
+                'reasoning_tokens': r.reasoning_tokens | int(0),
+                'total_tokens': ((r.input_tokens | int(0))
+                                 + (r.output_tokens | int(0)))
+              }] %}
+            {% endfor %}
+            {{ ns.out }}
+          last_title: >-
+            {% set data = state_attr('sensor.hermes_runs', 'data') or [] %}
+            {{ ((data[0].title or data[0].id or '') | string)[:60]
+               if data else '' }}
+          last_source: >-
+            {% set data = state_attr('sensor.hermes_runs', 'data') or [] %}
+            {{ data[0].source if data else '' }}
+          running: "{{ states('sensor.hermes_runs') == 'running' }}"
+
+      # Letzte Aktivität: Minuten seit last_active + Metadaten für die Karte.
+      - name: Hermes Letzte Aktivität
+        object_id: hermes_last_activity
+        unique_id: hermes_last_activity
+        unit_of_measurement: min
+        state: >-
+          {% set data = state_attr('sensor.hermes_runs', 'data') or [] %}
+          {% if data %}
+            {{ ((as_timestamp(now())
+                 - (data[0].last_active or data[0].started_at)) / 60)
+               | round(0) | int }}
+          {% else %}
+            unknown
+          {% endif %}
+        attributes:
+          title: >-
+            {% set data = state_attr('sensor.hermes_runs', 'data') or [] %}
+            {{ ((data[0].title or data[0].id or '') | string)[:60]
+               if data else '' }}
+          started_at: >-
+            {% set data = state_attr('sensor.hermes_runs', 'data') or [] %}
+            {{ data[0].started_at if data else none }}
+          ended_at: >-
+            {% set data = state_attr('sensor.hermes_runs', 'data') or [] %}
+            {{ data[0].ended_at if data else none }}
+          source: >-
+            {% set data = state_attr('sensor.hermes_runs', 'data') or [] %}
+            {{ data[0].source if data else '' }}
+          model: >-
+            {% set data = state_attr('sensor.hermes_runs', 'data') or [] %}
+            {{ data[0].model if data else '' }}
+
+# ---------------------------------------------------------------------------
+# Optional: Aktionen für die Karte (Buttons).
+# Erscheinen nur, wenn die Karte `buttons: true` gesetzt hat UND die
+# rest_command-Entities existieren. `job_id` als Service-Variable übergeben.
+# ---------------------------------------------------------------------------
+rest_command:
+  hermes_job_run_now:
+    url: "http://__HERMES_HOST__:8642/api/jobs/{{ job_id }}/run"
+    method: post
+    headers:
+      Authorization: !secret hermes_api_key
+    timeout: 10
+
+  # Einschränkung ehrlich: stoppt NUR API-Server-Runs (/v1/runs), keine
+  # Cron-/Telegram-Sessions. Standardmäßig auskommentiert.
+  # hermes_run_stop:
+  #   url: "http://__HERMES_HOST__:8642/api/v1/runs/{{ run_id }}/stop"
+  #   method: post
+  #   headers:
+  #     Authorization: !secret hermes_api_key
+  #   timeout: 10

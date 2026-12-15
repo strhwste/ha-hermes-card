@@ -1,0 +1,30 @@
+{
+ "object": "hermes.session",
+ "session": {
+  "id": "local-a8d95078b44172c65bc9501901906859a29f5983bfe88fef57025be36fde87d3",
+  "source": "local",
+  "user_id": "uid:1000",
+  "model": "auto",
+  "title": null,
+  "started_at": 1797342697.800535,
+  "ended_at": null,
+  "end_reason": null,
+  "message_count": 13,
+  "tool_call_count": 7,
+  "input_tokens": 1356255,
+  "output_tokens": 26372,
+  "cache_read_tokens": 0,
+  "cache_write_tokens": 0,
+  "reasoning_tokens": 16920,
+  "estimated_cost_usd": 0.0,
+  "actual_cost_usd": null,
+  "api_call_count": 29,
+  "parent_session_id": null,
+  "pinned": false,
+  "archived": false,
+  "hidden": false,
+  "has_system_prompt": true,
+  "has_model_config": true,
+  "is_internal_child": false
+ }
+}
